@@ -1,0 +1,13 @@
+### Listar categorías
+GET http://localhost:8080/api/categorias
+
+### Crear categoría
+POST http://localhost:8080/api/categorias
+Content-Type: application/json
+
+{
+  "codigo": "MOB",
+  "nombre": "Mobiliario",
+  "descripcion": "Muebles y mobiliario institucional",
+  "estado": true
+}

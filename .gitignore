@@ -1,0 +1,17 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+**/application-local.properties
+
+# Build and generated output
+**/node_modules/
+**/dist/
+**/build/
+**/.gradle/
+
+# IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
