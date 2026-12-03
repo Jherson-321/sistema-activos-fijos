@@ -12,7 +12,7 @@ import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/api/reportes")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class ReporteController {
     private final ActivoFijoRepository activos;
     public ReporteController(ActivoFijoRepository activos){this.activos=activos;}

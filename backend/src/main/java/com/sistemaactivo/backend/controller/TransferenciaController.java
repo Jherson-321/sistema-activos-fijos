@@ -12,7 +12,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/transferencias")
-@CrossOrigin(origins = "http://localhost:5173")
+
 @Transactional
 public class TransferenciaController {
     private final TransferenciaRepository repository;

@@ -1,103 +1,130 @@
 package com.sistemaactivo.backend.controller;
 
+import com.sistemaactivo.backend.dto.OficinaRequest;
 import com.sistemaactivo.backend.dto.OficinaResponse;
 import com.sistemaactivo.backend.entity.Oficina;
 import com.sistemaactivo.backend.entity.Unidad;
+import com.sistemaactivo.backend.repository.ActivoFijoRepository;
 import com.sistemaactivo.backend.repository.OficinaRepository;
 import com.sistemaactivo.backend.repository.UnidadRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/oficinas")
-@CrossOrigin(origins = "http://localhost:5173")
+
 @Transactional
 public class OficinaController {
     private final OficinaRepository repository;
     private final UnidadRepository unidadRepository;
+    private final ActivoFijoRepository activos;
 
-    public OficinaController(OficinaRepository repository, UnidadRepository unidadRepository) {
+    public OficinaController(OficinaRepository repository, UnidadRepository unidadRepository, ActivoFijoRepository activos) {
         this.repository = repository;
         this.unidadRepository = unidadRepository;
+        this.activos = activos;
     }
 
     @GetMapping
-    public List<OficinaResponse> listar() {
-        return repository.findAll().stream().map(this::respuesta).toList();
-    }
+    public List<OficinaResponse> listar() { return repository.findAll().stream().map(this::respuesta).toList(); }
 
     @GetMapping("/{id}")
     public OficinaResponse buscar(@PathVariable Long id) { return respuesta(obtener(id)); }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public OficinaResponse crear(@RequestBody Oficina dato) {
-        dato.setId(null);
-        Unidad unidad = obtenerUnidad(dato);
-        validar(dato, unidad, null);
-        dato.setCodigo(dato.getCodigo().trim());
-        dato.setNombre(dato.getNombre().trim());
-        dato.setUnidad(unidad);
-        return respuesta(repository.save(dato));
+    public OficinaResponse crear(@Valid @RequestBody OficinaRequest dato) {
+        Unidad unidad = obtenerUnidad(dato.unidad());
+        Oficina oficina = new Oficina();
+        oficina.setEntidad(dato.entidad().trim());
+        oficina.setUnidad(unidad);
+        oficina.setCodigo(Integer.toString(siguienteCodigo(unidad.getId())));
+        oficina.setNombre(dato.nombre().trim());
+        oficina.setObservacion(normalizarObservacion(dato.observacion()));
+        oficina.setActiva(true);
+        actualizarAuditoria(oficina);
+        return respuesta(repository.save(oficina));
     }
 
     @PutMapping("/{id}")
-    public OficinaResponse actualizar(@PathVariable Long id, @RequestBody Oficina dato) {
-        dato.setId(obtener(id).getId());
-        Unidad unidad = obtenerUnidad(dato);
-        validar(dato, unidad, id);
-        dato.setCodigo(dato.getCodigo().trim());
-        dato.setNombre(dato.getNombre().trim());
-        dato.setUnidad(unidad);
-        return respuesta(repository.save(dato));
+    public OficinaResponse actualizar(@PathVariable Long id, @Valid @RequestBody OficinaRequest dato) {
+        Oficina oficina = obtener(id);
+        Unidad unidad = obtenerUnidad(dato.unidad());
+        validarNombreYEntidad(dato);
+        boolean cambioUnidad = !oficina.getUnidad().getId().equals(unidad.getId());
+        if (cambioUnidad) oficina.setCodigo(Integer.toString(siguienteCodigo(unidad.getId())));
+        oficina.setEntidad(dato.entidad().trim());
+        oficina.setUnidad(unidad);
+        oficina.setNombre(dato.nombre().trim());
+        oficina.setObservacion(normalizarObservacion(dato.observacion()));
+        actualizarAuditoria(oficina);
+        return respuesta(repository.save(oficina));
     }
 
     @PatchMapping("/{id}/activar")
     public OficinaResponse activar(@PathVariable Long id) {
         Oficina oficina = obtener(id);
         oficina.setActiva(true);
+        actualizarAuditoria(oficina);
         return respuesta(repository.save(oficina));
     }
 
     @PatchMapping("/{id}/inactivar")
     public OficinaResponse inactivar(@PathVariable Long id) {
         Oficina oficina = obtener(id);
+        if (activos.existsByOficina_Id(id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede inactivar la oficina porque tiene activos fijos asignados.");
         oficina.setActiva(false);
+        actualizarAuditoria(oficina);
         return respuesta(repository.save(oficina));
+    }
+
+    private int siguienteCodigo(Long unidadId) {
+        return repository.findAllByUnidad_Id(unidadId).stream()
+                .map(Oficina::getCodigo).filter(c -> c != null && c.matches("\\d+"))
+                .mapToInt(Integer::parseInt).max().orElse(0) + 1;
     }
 
     private Oficina obtener(Long id) {
         return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Oficina no encontrada: " + id));
     }
 
-    private Unidad obtenerUnidad(Oficina dato) {
-        if (dato.getUnidad() == null || dato.getUnidad().getId() == null)
+    private Unidad obtenerUnidad(String codigo) {
+        if (codigo == null || codigo.isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debes seleccionar una unidad administrativa.");
-        return unidadRepository.findById(dato.getUnidad().getId())
+        return unidadRepository.findAll().stream().filter(u -> u.getCodigo().equalsIgnoreCase(codigo.trim())).findFirst()
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "La unidad seleccionada no existe."));
     }
 
-    private void validar(Oficina dato, Unidad unidad, Long id) {
-        if (dato.getCodigo() == null || dato.getCodigo().isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el código de la oficina.");
-        if (dato.getNombre() == null || dato.getNombre().isBlank())
+    private void validarNombreYEntidad(OficinaRequest dato) {
+        if (dato.entidad() == null || dato.entidad().isBlank())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el código de entidad.");
+        if (dato.nombre() == null || dato.nombre().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el nombre de la oficina.");
-        if (dato.getCodigo().trim().length() > 20 || dato.getNombre().trim().length() > 150)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código admite 20 caracteres y el nombre 150.");
-        boolean duplicada = id == null
-                ? repository.existsByUnidad_IdAndCodigoIgnoreCase(unidad.getId(), dato.getCodigo().trim())
-                : repository.existsByUnidad_IdAndCodigoIgnoreCaseAndIdNot(unidad.getId(), dato.getCodigo().trim(), id);
-        if (duplicada)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una oficina con ese código para esta unidad.");
+        if (dato.entidad().trim().length() > 20 || dato.nombre().trim().length() > 150)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Revisa la longitud de ENTIDAD o NOMOFIC.");
+    }
+
+    private String normalizarObservacion(String observacion) {
+        return observacion == null || observacion.isBlank() ? null : observacion.trim();
+    }
+
+    private void actualizarAuditoria(Oficina oficina) {
+        oficina.setFechaUltimaModificacion(LocalDate.now());
+        oficina.setUsuario("admin");
     }
 
     private OficinaResponse respuesta(Oficina oficina) {
         Unidad unidad = oficina.getUnidad();
-        OficinaResponse.UnidadResumen resumen = unidad == null ? null
-                : new OficinaResponse.UnidadResumen(unidad.getId(), unidad.getCodigo(), unidad.getDescripcion());
-        return new OficinaResponse(oficina.getId(), oficina.getCodigo(), oficina.getNombre(), oficina.getObservacion(), resumen, oficina.getActiva());
+        Integer codigo = oficina.getCodigo() != null && oficina.getCodigo().matches("\\d+")
+                ? Integer.valueOf(oficina.getCodigo()) : null;
+        return new OficinaResponse(oficina.getId(), oficina.getEntidad(), unidad == null ? null : unidad.getCodigo(), codigo,
+                oficina.getNombre(), oficina.getObservacion(), oficina.getFechaUltimaModificacion(), oficina.getUsuario(),
+                Boolean.TRUE.equals(oficina.getActiva()) ? 1 : 0);
     }
 }

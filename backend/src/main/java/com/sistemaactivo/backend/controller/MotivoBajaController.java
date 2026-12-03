@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 @RestController
 @RequestMapping("/api/motivos-baja")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class MotivoBajaController {
  private final MotivoBajaRepository repository;
  public MotivoBajaController(MotivoBajaRepository repository){this.repository=repository;}

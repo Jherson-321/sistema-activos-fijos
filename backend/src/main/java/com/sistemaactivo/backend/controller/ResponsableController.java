@@ -7,23 +7,28 @@ import com.sistemaactivo.backend.entity.Responsable;
 import com.sistemaactivo.backend.entity.Unidad;
 import com.sistemaactivo.backend.repository.OficinaRepository;
 import com.sistemaactivo.backend.repository.ResponsableRepository;
+import com.sistemaactivo.backend.repository.ActivoFijoRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/responsables")
-@CrossOrigin(origins = "http://localhost:5173")
+
 @Transactional
 public class ResponsableController {
+    private static final Set<String> DEPARTAMENTOS = Set.of("CHQ", "CBB", "LPZ", "ORU", "PAN", "PTS", "SCZ", "TJA", "BEN");
     private final ResponsableRepository repository;
     private final OficinaRepository oficinaRepository;
+    private final ActivoFijoRepository activos;
 
-    public ResponsableController(ResponsableRepository repository, OficinaRepository oficinaRepository) {
+    public ResponsableController(ResponsableRepository repository, OficinaRepository oficinaRepository, ActivoFijoRepository activos) {
         this.repository = repository;
         this.oficinaRepository = oficinaRepository;
+        this.activos = activos;
     }
 
     @GetMapping
@@ -71,6 +76,8 @@ public class ResponsableController {
     @PatchMapping("/{id}/inactivar")
     public ResponsableResponse inactivar(@PathVariable Long id) {
         Responsable dato = obtener(id);
+        if (activos.existsByResponsable_Id(id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede inactivar el responsable porque tiene activos fijos asignados.");
         dato.setActivo(false);
         return respuesta(repository.save(dato));
     }
@@ -95,6 +102,8 @@ public class ResponsableController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el CI del responsable.");
         if (dato.getExpedido() == null || dato.getExpedido().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona el lugar de expedición.");
+        if (!DEPARTAMENTOS.contains(dato.getExpedido().trim().toUpperCase()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona una de las abreviaturas válidas de departamento: CHQ, CBB, LPZ, ORU, PAN, PTS, SCZ, TJA o BEN.");
         String ci = dato.getCi().trim();
         boolean duplicado = id == null ? repository.existsByCiIgnoreCase(ci) : repository.existsByCiIgnoreCaseAndIdNot(ci, id);
         if (duplicado)
