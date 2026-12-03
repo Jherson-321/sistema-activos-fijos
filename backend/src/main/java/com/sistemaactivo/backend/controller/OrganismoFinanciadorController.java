@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 @RestController
 @RequestMapping("/api/organismos-financiadores")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class OrganismoFinanciadorController {
  private final OrganismoFinanciadorRepository repository;
  public OrganismoFinanciadorController(OrganismoFinanciadorRepository repository){this.repository=repository;}

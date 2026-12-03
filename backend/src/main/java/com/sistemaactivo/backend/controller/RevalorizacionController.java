@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 @RestController
 @RequestMapping("/api/revalorizaciones")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class RevalorizacionController {
  private final RevalorizacionRepository repository;
  public RevalorizacionController(RevalorizacionRepository repository){this.repository=repository;}

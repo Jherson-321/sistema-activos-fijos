@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController
 @RequestMapping("/api/grupos-contables")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class GrupoContableController {
  private final GrupoContableService service;
  private final GrupoContableDeleteService deleteService;

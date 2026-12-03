@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 @RestController
 @RequestMapping("/api/bajas")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class BajaActivoController {
  private final BajaActivoRepository repository;
  public BajaActivoController(BajaActivoRepository repository){this.repository=repository;}

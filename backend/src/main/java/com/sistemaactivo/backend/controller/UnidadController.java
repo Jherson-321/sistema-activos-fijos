@@ -8,7 +8,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 @RestController
 @RequestMapping("/api/unidades")
-@CrossOrigin(origins="http://localhost:5173")
+
 public class UnidadController {
  private final UnidadRepository repository;
  private final OficinaRepository oficinas;

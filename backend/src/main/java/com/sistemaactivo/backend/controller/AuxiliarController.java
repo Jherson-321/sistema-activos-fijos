@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
-@RestController @RequestMapping("/api/auxiliares") @CrossOrigin(origins="http://localhost:5173")
+@RestController @RequestMapping("/api/auxiliares")
 public class AuxiliarController {
  private final AuxiliarRepository auxiliares; private final ActivoFijoRepository activos; private final GrupoContableRepository grupos;
  public AuxiliarController(AuxiliarRepository auxiliares,ActivoFijoRepository activos,GrupoContableRepository grupos){this.auxiliares=auxiliares;this.activos=activos;this.grupos=grupos;}

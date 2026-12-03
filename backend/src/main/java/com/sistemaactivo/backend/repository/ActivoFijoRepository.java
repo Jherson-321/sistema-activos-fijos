@@ -12,6 +12,8 @@ public interface ActivoFijoRepository extends JpaRepository<ActivoFijo,Long> {
  Optional<ActivoFijo> findFirstByOrderByIdAsc();
  Optional<ActivoFijo> findFirstByOrderByIdDesc();
  boolean existsByAuxiliar_Id(Long auxiliarId);
+ boolean existsByOficina_Id(Long oficinaId);
+ boolean existsByResponsable_Id(Long responsableId);
  boolean existsByCodigoIgnoreCase(String codigo);
  boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
  @Query("select coalesce(sum(a.valorActual),0) from ActivoFijo a") BigDecimal calcularTotalValorActual();

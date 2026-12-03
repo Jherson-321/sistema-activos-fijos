@@ -14,7 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/activos-fijos")
-@CrossOrigin(origins = "http://localhost:5173")
+
 @Transactional
 public class ActivoFijoController {
     private final ActivoFijoRepository repository;
