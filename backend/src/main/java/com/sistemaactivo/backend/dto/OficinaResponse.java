@@ -9,9 +9,9 @@ public record OficinaResponse(
         @Schema(description = "Identificador interno de la API", example = "1") Long id,
         @JsonProperty("ENTIDAD") @Schema(example = "143") String ENTIDAD,
         @JsonProperty("UNIDAD") @Schema(example = "SIS") String UNIDAD,
-        @JsonProperty("CODORIC") @Schema(description = "Código numérico generado automáticamente", example = "1") Integer CODORIC,
-        @JsonProperty("NOMOFIC") @Schema(example = "CARRERA DE SISTEMAS") String NOMOFIC,
-        @JsonProperty("OBSERV") @Schema(example = "CARRERA DE SISTEMAS CIUDADELA UNIVERSITARIA") String OBSERV,
+        @JsonProperty("CODOFIC") @Schema(description = "Campo numérico DBF N(4), generado automáticamente", example = "1", maximum = "9999") Integer CODOFIC,
+        @JsonProperty("NOMOFIC") @Schema(example = "CARRERA DE SISTEMAS", maxLength = 65) String NOMOFIC,
+        @JsonProperty("OBSERV") @Schema(description = "Campo memo DBF (M), sin longitud fija", example = "CARRERA DE SISTEMAS CIUDADELA UNIVERSITARIA") String OBSERV,
         @JsonProperty("FEULT") @Schema(description = "Fecha de última modificación", example = "2026-12-03") LocalDate FEULT,
         @JsonProperty("USUAR") @Schema(description = "Usuario que registró la última modificación", example = "admin") String USUAR,
         @JsonProperty("API_ESTADO") @Schema(description = "1 activo; 0 inactivo", example = "1") Integer API_ESTADO

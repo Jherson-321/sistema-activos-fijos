@@ -85,9 +85,12 @@ public class OficinaController {
     }
 
     private int siguienteCodigo(Long unidadId) {
-        return repository.findAllByUnidad_Id(unidadId).stream()
+        int siguiente = repository.findAllByUnidad_Id(unidadId).stream()
                 .map(Oficina::getCodigo).filter(c -> c != null && c.matches("\\d+"))
                 .mapToInt(Integer::parseInt).max().orElse(0) + 1;
+        if (siguiente > 9999)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La unidad alcanzó el límite de códigos CODOFIC (N(4)).");
+        return siguiente;
     }
 
     private Oficina obtener(Long id) {
@@ -106,8 +109,8 @@ public class OficinaController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el código de entidad.");
         if (dato.nombre() == null || dato.nombre().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el nombre de la oficina.");
-        if (dato.entidad().trim().length() > 20 || dato.nombre().trim().length() > 150)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Revisa la longitud de ENTIDAD o NOMOFIC.");
+        if (dato.entidad().trim().length() > 4 || dato.unidad().trim().length() > 5 || dato.nombre().trim().length() > 65)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ENTIDAD admite 4, UNIDAD 5 y NOMOFIC 65 caracteres según OFICINA.DBF.");
     }
 
     private String normalizarObservacion(String observacion) {

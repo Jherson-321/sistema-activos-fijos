@@ -27,7 +27,7 @@ class BackendApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.ENTIDAD").exists())
                 .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.UNIDAD").exists())
-                .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.CODORIC").exists())
+                .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.CODOFIC").exists())
                 .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.NOMOFIC").exists())
                 .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.OBSERV").exists())
                 .andExpect(jsonPath("$.components.schemas.OficinaDbf.properties.FEULT").exists())

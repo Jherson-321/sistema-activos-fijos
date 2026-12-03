@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import com.zaxxer.hikari.HikariDataSource;
 import javax.sql.DataSource;
+import java.net.URI;
 
 @Configuration
 public class DataSourceConfig {
@@ -18,8 +19,23 @@ public class DataSourceConfig {
             @Value("${spring.datasource.password:}") String password) {
         HikariDataSource source = new HikariDataSource();
         if (!databaseUrl.isBlank()) {
-            String jdbcUrl = databaseUrl.startsWith("jdbc:") ? databaseUrl : "jdbc:" + databaseUrl;
-            source.setJdbcUrl(jdbcUrl);
+            if (databaseUrl.startsWith("jdbc:")) {
+                source.setJdbcUrl(databaseUrl);
+            } else {
+                URI uri = URI.create(databaseUrl);
+                if (!"postgres".equals(uri.getScheme()) && !"postgresql".equals(uri.getScheme()))
+                    throw new IllegalArgumentException("DATABASE_URL debe usar postgres:// o postgresql://.");
+                String jdbcUrl = "jdbc:postgresql://" + uri.getHost()
+                        + (uri.getPort() < 0 ? "" : ":" + uri.getPort())
+                        + (uri.getRawPath() == null ? "" : uri.getRawPath())
+                        + (uri.getRawQuery() == null ? "" : "?" + uri.getRawQuery());
+                source.setJdbcUrl(jdbcUrl);
+                if (uri.getUserInfo() != null) {
+                    String[] credentials = uri.getUserInfo().split(":", 2);
+                    source.setUsername(credentials[0]);
+                    if (credentials.length > 1) source.setPassword(credentials[1]);
+                }
+            }
         } else {
             source.setJdbcUrl(configuredUrl);
             source.setUsername(username);

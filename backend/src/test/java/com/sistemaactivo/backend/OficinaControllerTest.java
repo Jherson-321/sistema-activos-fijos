@@ -31,7 +31,7 @@ class OficinaControllerTest {
         var response = new OficinaController(offices, units, assets)
                 .crear(new OficinaRequest("143", "SIS", "CARRERA DE SISTEMAS", "OBSERVACIÓN"));
 
-        assertEquals(5, response.CODORIC());
+        assertEquals(5, response.CODOFIC());
         assertEquals("143", response.ENTIDAD());
         assertEquals("SIS", response.UNIDAD());
         assertEquals("CARRERA DE SISTEMAS", response.NOMOFIC());

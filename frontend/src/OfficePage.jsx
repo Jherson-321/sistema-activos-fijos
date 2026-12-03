@@ -20,7 +20,7 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
   const current = offices.find(office => String(office.id) === String(officeId)) || offices[0] || null;
   const people = staff.filter(person => String(person.oficina?.id) === String(current?.id));
   const unitCode = officeForm?.unitCode || defaultUnit?.codigo;
-  const usedCodes = offices.filter(office => office.UNIDAD === unitCode).map(office => Number(office.CODORIC)).filter(Number.isFinite);
+  const usedCodes = offices.filter(office => office.UNIDAD === unitCode).map(office => Number(office.CODOFIC)).filter(Number.isFinite);
   const nextCode = officeForm?.mode === 'edit' && officeForm.unitCode === current?.UNIDAD
     ? officeForm.code
     : String(Math.max(0, ...usedCodes) + 1);
@@ -33,7 +33,7 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
   function editOffice() {
     if (!current) return;
     setPersonForm(null);
-    setOfficeForm({ id: current.id, mode: 'edit', code: String(current.CODORIC), name: officeName(current), observation: officeObservation(current), unitCode: current.UNIDAD });
+    setOfficeForm({ id: current.id, mode: 'edit', code: String(current.CODOFIC), name: officeName(current), observation: officeObservation(current), unitCode: current.UNIDAD });
   }
 
   async function saveOffice(event) {
@@ -93,11 +93,11 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
     <form id="office-form" className="office-edit" onSubmit={saveOffice}>
       <div className="office-fields">
         <label>Oficina<div className="office-identity">
-          <input className="office-code" aria-label="Código de oficina" value={officeForm ? nextCode : current?.CODORIC ?? ''} readOnly />
-          {officeForm ? <input aria-label="Nombre de oficina" required maxLength="150" value={officeForm.name} onChange={e => setOfficeForm({ ...officeForm, name: e.target.value })} /> : <select aria-label="Seleccionar oficina" value={current?.id || ''} onChange={e => { setOfficeId(e.target.value); setPersonId(null); setPersonForm(null); }}><option value="" />{offices.map(office => <option key={office.id} value={office.id}>{officeName(office)}</option>)}</select>}
+          <input className="office-code" aria-label="Código de oficina" value={officeForm ? nextCode : current?.CODOFIC ?? ''} readOnly />
+          {officeForm ? <input aria-label="Nombre de oficina" required maxLength="65" value={officeForm.name} onChange={e => setOfficeForm({ ...officeForm, name: e.target.value })} /> : <select aria-label="Seleccionar oficina" value={current?.id || ''} onChange={e => { setOfficeId(e.target.value); setPersonId(null); setPersonForm(null); }}><option value="" />{offices.map(office => <option key={office.id} value={office.id}>{officeName(office)}</option>)}</select>}
           <span className="office-state">{officeForm ? 'NUEVA' : current ? officeActive(current) ? 'ACTIVO' : 'INACTIVO' : ''}</span>
         </div></label>
-        <label>Observación<textarea maxLength="500" readOnly={!officeForm} value={officeForm?.observation ?? officeObservation(current)} onChange={e => setOfficeForm({ ...officeForm, observation: e.target.value })} /></label>
+        <label>Observación<textarea readOnly={!officeForm} value={officeForm?.observation ?? officeObservation(current)} onChange={e => setOfficeForm({ ...officeForm, observation: e.target.value })} /></label>
       </div>
       <div className="office-top-actions">
         <button type="button" onClick={startOffice}>Nuevo</button>
