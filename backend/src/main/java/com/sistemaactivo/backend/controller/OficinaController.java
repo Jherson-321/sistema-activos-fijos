@@ -40,13 +40,14 @@ public class OficinaController {
     @ResponseStatus(HttpStatus.CREATED)
     public OficinaResponse crear(@Valid @RequestBody OficinaRequest dato) {
         Unidad unidad = obtenerUnidad(dato.unidad());
+        validarNombreYEntidad(dato, unidad, null);
         Oficina oficina = new Oficina();
         oficina.setEntidad(dato.entidad().trim());
         oficina.setUnidad(unidad);
         oficina.setCodigo(Integer.toString(siguienteCodigo(unidad.getId())));
         oficina.setNombre(dato.nombre().trim());
         oficina.setObservacion(normalizarObservacion(dato.observacion()));
-        oficina.setActiva(true);
+        oficina.setActiva(false);
         actualizarAuditoria(oficina);
         return respuesta(repository.save(oficina));
     }
@@ -55,7 +56,7 @@ public class OficinaController {
     public OficinaResponse actualizar(@PathVariable Long id, @Valid @RequestBody OficinaRequest dato) {
         Oficina oficina = obtener(id);
         Unidad unidad = obtenerUnidad(dato.unidad());
-        validarNombreYEntidad(dato);
+        validarNombreYEntidad(dato, unidad, id);
         boolean cambioUnidad = !oficina.getUnidad().getId().equals(unidad.getId());
         if (cambioUnidad) oficina.setCodigo(Integer.toString(siguienteCodigo(unidad.getId())));
         oficina.setEntidad(dato.entidad().trim());
@@ -104,13 +105,19 @@ public class OficinaController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "La unidad seleccionada no existe."));
     }
 
-    private void validarNombreYEntidad(OficinaRequest dato) {
+    private void validarNombreYEntidad(OficinaRequest dato, Unidad unidad, Long excluirId) {
         if (dato.entidad() == null || dato.entidad().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el código de entidad.");
         if (dato.nombre() == null || dato.nombre().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el nombre de la oficina.");
         if (dato.entidad().trim().length() > 4 || dato.unidad().trim().length() > 5 || dato.nombre().trim().length() > 65)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ENTIDAD admite 4, UNIDAD 5 y NOMOFIC 65 caracteres según OFICINA.DBF.");
+        String nombreNormalizado = dato.nombre().trim();
+        boolean duplicado = repository.findAllByUnidad_Id(unidad.getId()).stream()
+                .filter(otra -> excluirId == null || !excluirId.equals(otra.getId()))
+                .anyMatch(otra -> otra.getNombre() != null && otra.getNombre().trim().equalsIgnoreCase(nombreNormalizado));
+        if (duplicado)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El nombre de la oficina ya fue registrado.");
     }
 
     private String normalizarObservacion(String observacion) {
@@ -128,6 +135,6 @@ public class OficinaController {
                 ? Integer.valueOf(oficina.getCodigo()) : null;
         return new OficinaResponse(oficina.getId(), oficina.getEntidad(), unidad == null ? null : unidad.getCodigo(), codigo,
                 oficina.getNombre(), oficina.getObservacion(), oficina.getFechaUltimaModificacion(), oficina.getUsuario(),
-                Boolean.TRUE.equals(oficina.getActiva()) ? 1 : 0);
+                Boolean.TRUE.equals(oficina.getActiva()) ? 1 : 3);
     }
 }

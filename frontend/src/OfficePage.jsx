@@ -10,7 +10,7 @@ const officeName = office => office?.NOMOFIC || '';
 const officeObservation = office => office?.OBSERV || '';
 const officeActive = office => Number(office?.API_ESTADO) === 1;
 
-export default function OfficePage({ offices, staff, units, reload, api }) {
+export default function OfficePage({ offices, staff, units, reload, api, onExit }) {
   const [officeId, setOfficeId] = useState('');
   const [officeForm, setOfficeForm] = useState(null);
   const [personId, setPersonId] = useState(null);
@@ -45,7 +45,10 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
       setOfficeForm(null);
       setError('');
       await reload();
-    } catch (e) { setError(e.message); }
+    } catch (e) {
+      if (e.message === 'El nombre de la oficina ya fue registrado.') window.alert(e.message);
+      setError(e.message);
+    }
   }
 
   function startPerson() {
@@ -95,7 +98,7 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
         <label>Oficina<div className="office-identity">
           <input className="office-code" aria-label="Código de oficina" value={officeForm ? nextCode : current?.CODOFIC ?? ''} readOnly />
           {officeForm ? <input aria-label="Nombre de oficina" required maxLength="65" value={officeForm.name} onChange={e => setOfficeForm({ ...officeForm, name: e.target.value })} /> : <select aria-label="Seleccionar oficina" value={current?.id || ''} onChange={e => { setOfficeId(e.target.value); setPersonId(null); setPersonForm(null); }}><option value="" />{offices.map(office => <option key={office.id} value={office.id}>{officeName(office)}</option>)}</select>}
-          <span className="office-state">{officeForm ? 'NUEVA' : current ? officeActive(current) ? 'ACTIVO' : 'INACTIVO' : ''}</span>
+          <span className="office-state">{officeForm ? officeForm.mode === 'new' ? 'INACTIVO' : officeActive(current) ? 'ACTIVO' : 'INACTIVO' : current ? officeActive(current) ? 'ACTIVO' : 'INACTIVO' : ''}</span>
         </div></label>
         <label>Observación<textarea readOnly={!officeForm} value={officeForm?.observation ?? officeObservation(current)} onChange={e => setOfficeForm({ ...officeForm, observation: e.target.value })} /></label>
       </div>
@@ -104,7 +107,6 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
         <button type="button" disabled={!current || !!officeForm} onClick={editOffice}>Modificar</button>
         <button type="button" disabled={!current || !!officeForm || officeActive(current)} onClick={() => setState('oficinas', current.id, true)}>Activar</button>
         <button type="button" disabled={!current || !!officeForm || !officeActive(current)} onClick={() => setState('oficinas', current.id, false)}>Inactivar</button>
-        {officeForm && <><button type="submit">Guardar</button><button type="button" onClick={() => setOfficeForm(null)}>Cancelar</button></>}
       </div>
       {officeForm && <label className="office-unit-choice">Unidad<select required value={officeForm.unitCode} onChange={e => setOfficeForm({ ...officeForm, unitCode: e.target.value })}>{units.map(unit => <option key={unit.id} value={unit.codigo}>{unit.codigo} — {unit.descripcion}</option>)}</select></label>}
     </form>
@@ -120,9 +122,9 @@ export default function OfficePage({ offices, staff, units, reload, api }) {
         <button type="button" disabled={!canEditPerson || selectedPerson.activo === false} onClick={() => setState('responsables', selectedPerson.id, false)}>Inactivar</button>
         <button type="button" disabled={!current || !!officeForm || !!personForm} onClick={startPerson}>Nuevo</button>
         <button type="button" disabled={!canEditPerson} onClick={editPerson}>Modificar</button>
-        <button type={personForm ? 'submit' : 'button'} disabled={!personForm}>Guardar</button>
+        {officeForm ? <button type="button" onClick={() => document.getElementById('office-form')?.requestSubmit()}>Guardar</button> : <button type={personForm ? 'submit' : 'button'} disabled={!personForm}>Guardar</button>}
         <button type="button" onClick={() => { setPersonForm(null); setOfficeForm(null); setError(''); }}>Deshacer</button>
-        <button type="button" onClick={() => history.back()}>Salir</button>
+        <button type="button" onClick={() => onExit?.()}>Salir</button>
       </div>
     </form>
   </section>;

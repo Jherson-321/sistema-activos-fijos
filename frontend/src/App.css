@@ -27,3 +27,5 @@
 .asset-record-window{overflow-x:hidden}.asset-record-main,.asset-box,.asset-meta-row>label,.asset-pick-row>label{min-width:0}.asset-meta-row{grid-template-columns:repeat(4,minmax(0,1fr))}.asset-meta-row label input{width:100%;min-width:0}.asset-pick-row{grid-template-columns:minmax(0,1fr) auto auto minmax(80px,.6fr)}.asset-pick-row>label:not(.asset-check){min-width:0}.asset-notes-row{grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr) minmax(0,.6fr)}
 @media(max-width:900px){.asset-meta-row{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-pick-row{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-notes-row{grid-template-columns:1fr}.asset-values-row{grid-template-columns:repeat(2,minmax(0,1fr))}.asset-depreciation-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .office-staff-grid select{width:100%;min-width:78px;height:18px;border:1px solid #7d9db6;background:#fffbe1;color:#111;font:11px Arial;padding:0 2px}
+
+.office-top-actions button{min-height:25px}.office-bottom{border:1px solid #28668f;padding:8px;max-width:max-content;margin:12px 16px 14px auto}.office-bottom button{min-width:64px}

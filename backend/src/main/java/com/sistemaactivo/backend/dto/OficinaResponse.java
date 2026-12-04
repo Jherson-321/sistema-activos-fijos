@@ -14,7 +14,7 @@ public record OficinaResponse(
         @JsonProperty("OBSERV") @Schema(description = "Campo memo DBF (M), sin longitud fija", example = "CARRERA DE SISTEMAS CIUDADELA UNIVERSITARIA") String OBSERV,
         @JsonProperty("FEULT") @Schema(description = "Fecha de última modificación", example = "2026-12-03") LocalDate FEULT,
         @JsonProperty("USUAR") @Schema(description = "Usuario que registró la última modificación", example = "admin") String USUAR,
-        @JsonProperty("API_ESTADO") @Schema(description = "1 activo; 0 inactivo", example = "1") Integer API_ESTADO
+        @JsonProperty("API_ESTADO") @Schema(description = "1 activo; 3 inactivo, según OFICINA.DBF", example = "1", allowableValues = {"1", "3"}) Integer API_ESTADO
 ) {
     public record UnidadResumen(Long id, String codigo, String descripcion) {}
 }
