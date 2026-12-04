@@ -54,7 +54,8 @@ export class HomePage {
   newResponsible(){if(!this.selectedId())return;this.person={nombre:'',cargo:'',ci:'',expedido:''};this.responsibleMode.set(true)}
   saveResponsible(){const body={...this.person,oficina:{id:this.selectedId()},activo:false};this.http.post(`${this.api}/responsables`,body).subscribe({next:()=>{this.responsibleMode.set(false);this.load()},error:e=>this.fail(e)})}
   cancel(){this.creating.set(false);this.editing.set(false);this.responsibleMode.set(false);this.error.set(null);this.selectOffice(this.selectedId())}
-  closeDuplicateDialog(){this.duplicateDialog.set(false)}\n  exit(){history.back()}
+  closeDuplicateDialog(){this.duplicateDialog.set(false)}
+  exit(){history.back()}
   private fail(e:HttpErrorResponse){const message=e.error?.detail??e.error?.message??'No se pudo completar la operación. Revisa la conexión con el API y los datos ingresados.';if(e.status===409&&message==='El nombre de la oficina ya fue registrado.'){this.duplicateDialog.set(true);return}this.error.set(message)}
 }
 
