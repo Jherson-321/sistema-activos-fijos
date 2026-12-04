@@ -38,7 +38,26 @@ class OficinaControllerTest {
         assertEquals("OBSERVACIÓN", response.OBSERV());
         assertNotNull(response.FEULT());
         assertEquals("admin", response.USUAR());
-        assertEquals(1, response.API_ESTADO());
+        assertEquals(3, response.API_ESTADO());
+    }
+
+    @Test
+    void createRejectsDuplicateOfficeNameIgnoringCaseAndWhitespace() {
+        OficinaRepository offices = mock(OficinaRepository.class);
+        UnidadRepository units = mock(UnidadRepository.class);
+        ActivoFijoRepository assets = mock(ActivoFijoRepository.class);
+        Unidad unit = new Unidad(); unit.setId(7L); unit.setCodigo("SIS");
+        when(units.findAll()).thenReturn(List.of(unit));
+        Oficina existing = new Oficina(); existing.setId(3L); existing.setNombre("Carrera de Sistemas");
+        when(offices.findAllByUnidad_Id(7L)).thenReturn(List.of(existing));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new OficinaController(offices, units, assets).crear(
+                        new OficinaRequest("143", "SIS", "  CARRERA DE SISTEMAS ", "otra observación")));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        assertEquals("El nombre de la oficina ya fue registrado.", error.getReason());
+        verify(offices, never()).save(any());
     }
 
     @Test
