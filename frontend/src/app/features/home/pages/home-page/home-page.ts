@@ -22,7 +22,7 @@ const DEPARTMENTS = ['BEN','CHQ','CBB','LPZ','ORU','PAN','PTS','SCZ','TJA'];
         <label>Oficina</label><input class="code" [value]="selectedOffice()?.CODOFIC ?? nextCode()" readonly>
         @if (editing() || creating()) { <input class="name" aria-label="Nombre de oficina" [(ngModel)]="name" maxlength="65" placeholder="Nombre de oficina"> }
         @else { <select class="name" aria-label="Seleccionar oficina" [ngModel]="selectedId()" (ngModelChange)="selectOffice($event)"><option [ngValue]="null">Selecciona una oficina</option>@for(o of offices();track o.id){<option [ngValue]="o.id">{{o.NOMOFIC}}</option>}</select> }
-        <span class="status">{{selectedOffice()?.API_ESTADO === 1 ? 'ACTIVO' : 'INACTIVO'}}</span>
+        <span class="status">{{editing() ? 'INACTIVO' : selectedOffice()?.API_ESTADO === 1 ? 'ACTIVO' : 'INACTIVO'}}</span>
         <label>Observación</label><textarea [(ngModel)]="observation" [readonly]="!creating()&&!editing()" aria-label="Observación"></textarea>
         <div class="side-actions"><button (click)="newOffice()" [disabled]="creating()||editing()||responsibleMode()">Nuevo</button><button (click)="editOffice()" [disabled]="creating()||editing()||responsibleMode()||!selectedId()">Modificar</button><button (click)="toggleOffice(true)" [disabled]="creating()||editing()||!selectedOffice()||selectedOffice()?.API_ESTADO===1">Activar</button><button (click)="toggleOffice(false)" [disabled]="creating()||editing()||!selectedOffice()||selectedOffice()?.API_ESTADO!==1">Inactivar</button></div>
       </div>
