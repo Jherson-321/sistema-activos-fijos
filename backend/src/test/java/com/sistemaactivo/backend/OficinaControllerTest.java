@@ -42,6 +42,48 @@ class OficinaControllerTest {
     }
 
     @Test
+    void updatingOfficeSetsInactiveStatus() {
+        OficinaRepository offices = mock(OficinaRepository.class);
+        UnidadRepository units = mock(UnidadRepository.class);
+        ActivoFijoRepository assets = mock(ActivoFijoRepository.class);
+        Unidad unit = new Unidad(); unit.setId(7L); unit.setCodigo("SIS");
+        Oficina office = new Oficina(); office.setId(8L); office.setUnidad(unit); office.setCodigo("2");
+        office.setEntidad("143"); office.setNombre("OFICINA ACTUAL"); office.setActiva(true);
+        when(offices.findById(8L)).thenReturn(Optional.of(office));
+        when(units.findAll()).thenReturn(List.of(unit));
+        when(offices.findAllByUnidad_Id(7L)).thenReturn(List.of(office));
+        when(assets.existsByOficina_Id(8L)).thenReturn(false);
+        when(offices.save(any(Oficina.class))).thenAnswer(call -> call.getArgument(0));
+
+        var response = new OficinaController(offices, units, assets)
+                .actualizar(8L, new OficinaRequest("143", "SIS", "OFICINA ACTUAL", "Actualizada"));
+
+        assertFalse(office.getActiva());
+        assertEquals(3, response.API_ESTADO());
+        verify(offices).save(office);
+    }
+
+    @Test
+    void cannotUpdateActiveOfficeWithAssignedAssetsWhenEditWouldDeactivateIt() {
+        OficinaRepository offices = mock(OficinaRepository.class);
+        UnidadRepository units = mock(UnidadRepository.class);
+        ActivoFijoRepository assets = mock(ActivoFijoRepository.class);
+        Unidad unit = new Unidad(); unit.setId(7L); unit.setCodigo("SIS");
+        Oficina office = new Oficina(); office.setId(8L); office.setUnidad(unit); office.setCodigo("2"); office.setActiva(true);
+        when(offices.findById(8L)).thenReturn(Optional.of(office));
+        when(units.findAll()).thenReturn(List.of(unit));
+        when(offices.findAllByUnidad_Id(7L)).thenReturn(List.of(office));
+        when(assets.existsByOficina_Id(8L)).thenReturn(true);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new OficinaController(offices, units, assets)
+                        .actualizar(8L, new OficinaRequest("143", "SIS", "OFICINA ACTUAL", "Actualizada")));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        verify(offices, never()).save(any());
+    }
+
+    @Test
     void createRejectsDuplicateOfficeNameIgnoringCaseAndWhitespace() {
         OficinaRepository offices = mock(OficinaRepository.class);
         UnidadRepository units = mock(UnidadRepository.class);
