@@ -6,7 +6,7 @@ public class Responsable {
  @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
  @Column(nullable=false,length=160) private String nombre;
  @Column(nullable=false,length=100) private String cargo;
- @Column(nullable=false,length=30) private String ci;
+ @Schema(description="Carnet de identidad de al menos 6 caracteres", minLength=6, example="123456") @Column(nullable=false,length=30) private String ci;
  @Schema(description="Abreviatura de departamento boliviano donde fue expedida la CI", allowableValues={"BEN","CHQ","CBB","LPZ","ORU","PAN","PTS","SCZ","TJA"}, example="PTS") @Column(nullable=false,length=10) private String expedido;
  @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="oficina_id",nullable=false) private Oficina oficina;
  @Column(nullable=false) private Boolean activo=true;
