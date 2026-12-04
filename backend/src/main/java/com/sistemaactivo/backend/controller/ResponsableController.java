@@ -101,7 +101,7 @@ public class ResponsableController {
         if (dato.getCi() == null || dato.getCi().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe el CI del responsable.");
         if (dato.getExpedido() == null || dato.getExpedido().isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona el lugar de expedición.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se debe seleccionar un lugar de expedición.");
         if (!DEPARTAMENTOS.contains(dato.getExpedido().trim().toUpperCase()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona una de las abreviaturas válidas de departamento: CHQ, CBB, LPZ, ORU, PAN, PTS, SCZ, TJA o BEN.");
         String ci = dato.getCi().trim();
@@ -109,7 +109,7 @@ public class ResponsableController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La cedula debe al menos tener 6 digitos.");
         boolean duplicado = id == null ? repository.existsByCiIgnoreCase(ci) : repository.existsByCiIgnoreCaseAndIdNot(ci, id);
         if (duplicado)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un responsable con ese CI.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El responsable ya fue registrado.");
     }
 
     private ResponsableResponse respuesta(Responsable responsable) {
