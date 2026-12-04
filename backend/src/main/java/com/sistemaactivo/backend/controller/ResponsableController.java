@@ -105,6 +105,8 @@ public class ResponsableController {
         if (!DEPARTAMENTOS.contains(dato.getExpedido().trim().toUpperCase()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona una de las abreviaturas válidas de departamento: CHQ, CBB, LPZ, ORU, PAN, PTS, SCZ, TJA o BEN.");
         String ci = dato.getCi().trim();
+        if (ci.length() < 6)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La cedula debe al menos tener 6 digitos.");
         boolean duplicado = id == null ? repository.existsByCiIgnoreCase(ci) : repository.existsByCiIgnoreCaseAndIdNot(ci, id);
         if (duplicado)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe un responsable con ese CI.");
