@@ -50,6 +50,45 @@ class ResponsableControllerTest {
     }
 
     @Test
+    void rejectsResponsibleWithEmptyExpedition() {
+        ResponsableRepository responsables = mock(ResponsableRepository.class);
+        OficinaRepository oficinas = mock(OficinaRepository.class);
+        ActivoFijoRepository activos = mock(ActivoFijoRepository.class);
+        Oficina oficina = new Oficina(); oficina.setId(2L);
+        when(oficinas.findById(2L)).thenReturn(Optional.of(oficina));
+        Responsable input = new Responsable();
+        input.setNombre("Nombre Apellido"); input.setCargo("Cargo"); input.setCi("123456"); input.setExpedido(" ");
+        input.setOficina(oficina);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new ResponsableController(responsables, oficinas, activos).crear(input));
+
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatusCode());
+        assertEquals("Se debe seleccionar un lugar de expedición.", error.getReason());
+        verify(responsables, never()).save(any());
+    }
+
+    @Test
+    void rejectsDuplicateResponsibleCiWithExpectedMessage() {
+        ResponsableRepository responsables = mock(ResponsableRepository.class);
+        OficinaRepository oficinas = mock(OficinaRepository.class);
+        ActivoFijoRepository activos = mock(ActivoFijoRepository.class);
+        Oficina oficina = new Oficina(); oficina.setId(2L);
+        when(oficinas.findById(2L)).thenReturn(Optional.of(oficina));
+        when(responsables.existsByCiIgnoreCase("123456")).thenReturn(true);
+        Responsable input = new Responsable();
+        input.setNombre("Nombre Apellido"); input.setCargo("Cargo"); input.setCi("123456"); input.setExpedido("PTS");
+        input.setOficina(oficina);
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> new ResponsableController(responsables, oficinas, activos).crear(input));
+
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+        assertEquals("El responsable ya fue registrado.", error.getReason());
+        verify(responsables, never()).save(any());
+    }
+
+    @Test
     void rejectsExpeditionValuesOutsideBolivianDepartmentCatalog() {
         ResponsableRepository responsables = mock(ResponsableRepository.class);
         OficinaRepository oficinas = mock(OficinaRepository.class);
