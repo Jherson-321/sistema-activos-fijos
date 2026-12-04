@@ -2,6 +2,10 @@ import { Routes } from '@angular/router';
 
 export const HOME_ROUTES: Routes = [
   {
+    path: 'unidades',
+    loadComponent: () => import('./pages/unit-admin-page/unit-admin-page').then((m) => m.UnitAdminPage),
+  },
+  {
     path: 'inicio',
     loadComponent: () => import('./pages/menu-page/menu-page').then((m) => m.MenuPage),
   },
