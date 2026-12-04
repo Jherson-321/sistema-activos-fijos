@@ -45,10 +45,10 @@ export class HomePage {
   unitCode(){return this.selectedOffice()?.UNIDAD??this.units()[0]?.codigo??'SIS'} unitName(){return this.units().find(u=>u.codigo===this.unitCode())?.descripcion??'CARRERA DE INGENIERÍA DE SISTEMAS'}
   nextCode(){return Math.max(0,...this.offices().filter(o=>o.UNIDAD===this.unitCode()).map(o=>o.CODOFIC))+1}
   officeResponsibles(){return this.allResponsibles().filter(r=>r.oficina?.id===this.selectedId())} emptyRows(){return Array.from({length:Math.max(0,10-this.officeResponsibles().length)},(_,i)=>i)}
-  selectOffice(id:number|null){this.selectedId(id);const o=this.offices().find(x=>x.id===id);if(o){this.name=o.NOMOFIC;this.observation=o.OBSERV??'';this.creating.set(false);this.editing.set(false)}}
-  newOffice(){this.error.set(null);this.creating.set(true);this.editing.set(false);this.selectedId(null);this.name='';this.observation='';this.responsibleMode.set(false)}
+  selectOffice(id:number|null){this.selectedId.set(id);const o=this.offices().find(x=>x.id===id);if(o){this.name=o.NOMOFIC;this.observation=o.OBSERV??'';this.creating.set(false);this.editing.set(false)}}
+  newOffice(){this.error.set(null);this.creating.set(true);this.editing.set(false);this.selectedId.set(null);this.name='';this.observation='';this.responsibleMode.set(false)}
   editOffice(){const office=this.selectedOffice();if(!office)return;this.editing.set(true);this.name=office.NOMOFIC;this.observation=office.OBSERV??''}
-  saveOffice(){this.error.set(null);const duplicate=this.offices().some(o=>o.UNIDAD===this.unitCode()&&o.NOMOFIC.trim().toLocaleLowerCase()===this.name.trim().toLocaleLowerCase()&&o.id!==this.selectedId());if(duplicate){this.error.set('El nombre de la oficina ya fue registrado.');return}const body={ENTIDAD:this.selectedOffice()?.ENTIDAD??'143',UNIDAD:this.unitCode(),NOMOFIC:this.name.trim(),OBSERV:this.observation.trim()};const req=this.creating()?this.http.post<Office>(`${this.api}/oficinas`,body):this.http.put<Office>(`${this.api}/oficinas/${this.selectedId()}`,body);req.subscribe({next:o=>{this.load();this.selectedId(o.id);this.creating.set(false);this.editing.set(false)},error:e=>this.fail(e)})}
+  saveOffice(){this.error.set(null);const duplicate=this.offices().some(o=>o.UNIDAD===this.unitCode()&&o.NOMOFIC.trim().toLocaleLowerCase()===this.name.trim().toLocaleLowerCase()&&o.id!==this.selectedId());if(duplicate){this.error.set('El nombre de la oficina ya fue registrado.');return}const body={ENTIDAD:this.selectedOffice()?.ENTIDAD??'143',UNIDAD:this.unitCode(),NOMOFIC:this.name.trim(),OBSERV:this.observation.trim()};const req=this.creating()?this.http.post<Office>(`${this.api}/oficinas`,body):this.http.put<Office>(`${this.api}/oficinas/${this.selectedId()}`,body);req.subscribe({next:o=>{this.load();this.selectedId.set(o.id);this.creating.set(false);this.editing.set(false)},error:e=>this.fail(e)})}
   toggleOffice(active:boolean){const id=this.selectedId();if(!id)return;this.http.patch(`${this.api}/oficinas/${id}/${active?'activar':'inactivar'}`,{}).subscribe({next:()=>this.load(),error:e=>this.fail(e)})}
   newResponsible(){if(!this.selectedId())return;this.person={nombre:'',cargo:'',ci:'',expedido:''};this.responsibleMode.set(true)}
   saveResponsible(){const body={...this.person,oficina:{id:this.selectedId()},activo:false};this.http.post(`${this.api}/responsables`,body).subscribe({next:()=>{this.responsibleMode.set(false);this.load()},error:e=>this.fail(e)})}
@@ -56,3 +56,4 @@ export class HomePage {
   exit(){history.back()}
   private fail(e:HttpErrorResponse){this.error.set(e.error?.detail??e.error?.message??'No se pudo completar la operación. Revisa la conexión con el API y los datos ingresados.')}
 }
+
