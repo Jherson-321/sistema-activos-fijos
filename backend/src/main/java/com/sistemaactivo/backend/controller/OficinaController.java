@@ -57,12 +57,15 @@ public class OficinaController {
         Oficina oficina = obtener(id);
         Unidad unidad = obtenerUnidad(dato.unidad());
         validarNombreYEntidad(dato, unidad, id);
+        if (Boolean.TRUE.equals(oficina.getActiva()) && activos.existsByOficina_Id(id))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No se puede modificar la oficina porque tiene activos fijos asignados y debe quedar inactiva.");
         boolean cambioUnidad = !oficina.getUnidad().getId().equals(unidad.getId());
         if (cambioUnidad) oficina.setCodigo(Integer.toString(siguienteCodigo(unidad.getId())));
         oficina.setEntidad(dato.entidad().trim());
         oficina.setUnidad(unidad);
         oficina.setNombre(dato.nombre().trim());
         oficina.setObservacion(normalizarObservacion(dato.observacion()));
+        oficina.setActiva(false);
         actualizarAuditoria(oficina);
         return respuesta(repository.save(oficina));
     }
