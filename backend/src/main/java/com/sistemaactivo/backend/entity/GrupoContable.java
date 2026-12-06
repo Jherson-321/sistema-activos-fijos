@@ -7,6 +7,8 @@ import jakarta.persistence.*;
 public class GrupoContable {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "codigo_grupo", unique = true)
+    private Integer codigo;
     @Column(nullable = false, unique = true, length = 120)
     private String nombre;
     @Column(name = "vida_util_anios", nullable = false)
@@ -22,6 +24,8 @@ public class GrupoContable {
     public GrupoContable() {}
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+    public Integer getCodigo() { return codigo; }
+    public void setCodigo(Integer codigo) { this.codigo = codigo; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
     public Integer getVidaUtilAnios() { return vidaUtilAnios; }

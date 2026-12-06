@@ -14,6 +14,7 @@ interface Auxiliary {
 
 interface AccountingGroup {
   id: number;
+  codigo: number | null;
   nombre: string;
   vidaUtilAnios: number;
   observaciones: string | null;
@@ -40,7 +41,7 @@ type AuxiliaryMode = 'new' | 'edit' | null;
         @if (notice()) { <p class="message success" role="status">{{ notice() }}</p> }
 
         <section class="group-fields" aria-label="Datos del grupo contable">
-          <label class="group-number">Grupo <input [value]="selectedGroup()?.id ?? ''" readonly aria-label="Código de grupo"></label>
+          <label class="group-number">Grupo <input [value]="selectedGroup()?.codigo ?? selectedGroup()?.id ?? ''" readonly aria-label="Código de grupo"></label>
           <label class="group-name">Nombre
             <select aria-label="Elegir grupo contable" [ngModel]="selectedId()" (ngModelChange)="selectGroup($event)" [disabled]="busy()">
               <option [ngValue]="null">Selecciona un grupo</option>
@@ -49,7 +50,7 @@ type AuxiliaryMode = 'new' | 'edit' | null;
               }
             </select>
           </label>
-          <label class="group-life">Vida Útil <input [value]="selectedGroup()?.vidaUtilAnios ?? ''" readonly aria-label="Vida útil en años"></label>
+          <label class="group-life">Vida Útil <input [value]="selectedGroup()?.vidaUtilAnios || ''" readonly aria-label="Vida útil en años"></label>
           <label class="group-observations">Observaciones <textarea [value]="selectedGroup()?.observaciones ?? ''" readonly aria-label="Observaciones del grupo"></textarea></label>
           <span class="group-flags">Deprecia: {{ selectedGroup()?.depreciar ? 'Sí' : 'No' }}　 Actualiza: {{ selectedGroup()?.actualizar ? 'Sí' : 'No' }}</span>
         </section>
@@ -230,7 +231,7 @@ export class GroupsPage {
     this.busy.set(true);
     this.http.get<AccountingGroup[]>(`${this.api}/grupos-contables`).subscribe({
       next: (groups) => {
-        const available = (groups ?? []).filter((group) => group.activo !== false).sort((a, b) => a.id - b.id);
+        const available = (groups ?? []).filter((group) => group.activo !== false).sort((a, b) => (a.codigo ?? a.id) - (b.codigo ?? b.id));
         this.groups.set(available);
         const keep = available.some((group) => group.id === selectedId) ? selectedId : available[0]?.id ?? null;
         this.selectedId.set(keep);
@@ -249,4 +250,3 @@ export class GroupsPage {
     return Number.isFinite(first) && Number.isFinite(second) ? first - second : a.localeCompare(b, 'es');
   }
 }
-
