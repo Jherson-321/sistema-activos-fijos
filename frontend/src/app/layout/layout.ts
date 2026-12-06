@@ -66,6 +66,7 @@ export class Layout {
     }
     this.active.set(item.label);
     this.sidebarOpen.set(false);
+    if (item.label === 'Activos Fijos') this.router.navigateByUrl('/home/activos');
     if (item.label === 'Oficinas y Responsables') this.router.navigateByUrl('/home');
     if (item.label === 'Grupos y Auxiliares') this.router.navigateByUrl('/home/grupos');
     if (item.label === 'Administradores') this.router.navigateByUrl('/home/administradores');

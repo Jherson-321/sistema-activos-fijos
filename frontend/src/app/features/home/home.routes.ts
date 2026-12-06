@@ -14,6 +14,10 @@ export const HOME_ROUTES: Routes = [
     loadComponent: () => import('./pages/unit-admin-page/unit-admin-page').then((m) => m.UnitAdminPage),
   },
   {
+    path: 'activos',
+    loadComponent: () => import('./pages/asset-fixed-page/asset-fixed-page').then((m) => m.AssetFixedPage),
+  },
+  {
     path: 'inicio',
     loadComponent: () => import('./pages/menu-page/menu-page').then((m) => m.MenuPage),
   },
