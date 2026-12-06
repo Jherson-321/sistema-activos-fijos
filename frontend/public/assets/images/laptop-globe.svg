@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183" height="144" viewBox="0 0 183 144">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f5f8fb"/><stop offset="1" stop-color="#d7e4ee"/></linearGradient>
+    <linearGradient id="globe" x2="0" y2="1"><stop stop-color="#dceaf3"/><stop offset=".48" stop-color="#9bbbd4"/><stop offset="1" stop-color="#426f99"/></linearGradient>
+    <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#b9d5e8"/><stop offset="1" stop-color="#638eb2"/></linearGradient>
+    <linearGradient id="base" x2="0" y2="1"><stop stop-color="#d5e1eb"/><stop offset="1" stop-color="#6c8ba7"/></linearGradient>
+    <clipPath id="round"><rect width="183" height="144" rx="1"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="183" height="144" fill="url(#sky)"/>
+    <ellipse cx="92" cy="113" rx="120" ry="42" fill="url(#globe)"/>
+    <path d="M-13 92Q38 64 83 88t113 2v14q-62 14-108 0T-13 111z" fill="#aec9de" opacity=".8"/>
+    <path d="M-10 118q47-23 90-7t111-2v35H-10z" fill="#49779e" opacity=".62"/>
+    <g fill="none" stroke="#e9f3fa" opacity=".72">
+      <path d="M8 105Q90 82 174 104M3 116Q91 94 181 116M23 129Q90 111 160 128"/>
+      <ellipse cx="92" cy="111" rx="30" ry="39"/>
+      <path d="M92 72q-20 38 0 78M92 72q20 38 0 78"/>
+    </g>
+    <g transform="rotate(-8 92 69)">
+      <path d="M67 33h56q4 0 4 4v42H63V37q0-4 4-4z" fill="#315c82" stroke="#294d70" stroke-width="2"/>
+      <path d="M69 38h52v36H69z" fill="url(#screen)" stroke="#c7dae8" stroke-width="1"/>
+      <path d="M82 42h25v24H82z" fill="#dcebf5" opacity=".22"/>
+      <path d="M54 81h82l12 9H44z" fill="url(#base)" stroke="#365e80" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M64 83h62l7 5H58z" fill="#7797b3" opacity=".75"/>
+      <g stroke="#e2edf5" stroke-width="1" opacity=".8">
+        <path d="M67 84h54M63 86h63M59 88h72"/>
+      </g>
+      <path d="M88 82h16l-1 4H88z" fill="#d9e5ee" stroke="#577796"/>
+    </g>
+    <path d="M15 126q39-13 65-2t88-4v28H15z" fill="#315d85" opacity=".24"/>
+  </g>
+</svg>
