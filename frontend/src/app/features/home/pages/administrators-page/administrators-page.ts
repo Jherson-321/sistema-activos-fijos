@@ -46,7 +46,7 @@ import { Router } from '@angular/router';
     .resources-info{width:min(100%,185px);justify-self:center;display:flex;flex-direction:column;align-items:center;gap:8px}
     .current-year{width:185px;height:24px;box-sizing:border-box;text-align:center;background:#dcecff;border:1px solid #9ab0c4;font-weight:bold;color:#064477}
     textarea{width:185px;height:45px;box-sizing:border-box;resize:none;background:#dcecff;border:1px solid #9ab0c4}
-    .hero{width:183px;height:144px;box-sizing:border-box;margin-top:12px;border:1px solid #c5c5c5;background:url('/assets/hero.png') center/cover no-repeat}
+    .hero{width:183px;height:144px;box-sizing:border-box;margin-top:12px;border:1px solid #c5c5c5;background:url('/assets/images/laptop-globe.svg') center/cover no-repeat}
     .exit{position:absolute;right:8px;bottom:5px;width:54px;height:25px}
     @media(max-width:800px){.resources-window{left:50%;width:calc(100vw - 24px);height:min(398px,calc(100vh - 90px));}}
     @media(max-width:520px){.resources-content{grid-template-columns:140px minmax(185px,1fr);gap:8px;padding-left:4px;padding-right:4px}.resources-info{width:100%}.resources-info .hero{max-width:100%}}
