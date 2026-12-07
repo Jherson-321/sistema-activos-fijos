@@ -91,6 +91,7 @@ public class ActivoFijoController {
     @ResponseStatus(HttpStatus.CREATED)
     public ActivoFijoFormulario crear(@RequestBody ActivoFijo dato) {
         dato.setId(null);
+        if (dato.getCodigo() == null || dato.getCodigo().isBlank()) dato.setCodigo(siguienteCodigo());
         return formulario(repository.save(preparar(dato, null)));
     }
 
@@ -111,9 +112,12 @@ public class ActivoFijoController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id) {
+        ActivoFijo activo = obtener(id);
+        if (activo.getEstado() != EstadoActivo.ELABORADO)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo se pueden eliminar activos en estado ELABORADO.");
         if (transferencias.existsByActivo_Id(id) || revalorizaciones.existsByActivo_Id(id) || bajas.existsByActivo_Id(id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El activo tiene movimientos asociados y no se puede eliminar.");
-        repository.delete(obtener(id));
+        repository.delete(activo);
     }
 
     private ActivoFijo preparar(ActivoFijo dato, Long id) {
@@ -134,7 +138,7 @@ public class ActivoFijoController {
             error("El responsable seleccionado no pertenece a la oficina elegida.");
         if (dato.getOrganismoFinanciador() != null && dato.getOrganismoFinanciador().getId() != null)
             dato.setOrganismoFinanciador(organismos.findById(dato.getOrganismoFinanciador().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "El organismo financiador no existe.")));
-        else dato.setOrganismoFinanciador(null);
+        else throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona el organismo financiador.");
 
         if (dato.getCostoInicial() == null || dato.getCostoInicial().signum() < 0) error("Escribe un costo inicial válido.");
         if (dato.getValorActual() == null) dato.setValorActual(dato.getCostoInicial());
@@ -142,6 +146,13 @@ public class ActivoFijoController {
         if (dato.getValorNeto() == null) dato.setValorNeto(dato.getValorActual().subtract(dato.getDepreciacionAcumulada()));
         if (dato.getEstado() == null) dato.setEstado(EstadoActivo.ELABORADO);
         return dato;
+    }
+
+    private String siguienteCodigo() {
+        int maximo = repository.findAll().stream().map(ActivoFijo::getCodigo)
+                .filter(codigo -> codigo != null && codigo.matches("\\d+"))
+                .mapToInt(Integer::parseInt).max().orElse(0);
+        return String.format("%04d", maximo + 1);
     }
 
     private Auxiliar obtenerAuxiliar(Auxiliar referencia) {
