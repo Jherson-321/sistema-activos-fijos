@@ -49,6 +49,11 @@ public class ActivoFijoController {
     @GetMapping("/dto")
     public List<ActivoFijoDto> listarDto() { return listar(); }
 
+    @GetMapping("/formularios")
+    public List<ActivoFijoFormulario> listarFormularios() {
+        return repository.findAll().stream().map(this::formulario).toList();
+    }
+
     @GetMapping("/byName")
     public List<ActivoFijoDto> buscarPorNombre(@RequestParam String name) {
         return repository.findByDescripcionContainingIgnoreCaseOrCodigoContainingIgnoreCase(name, name).stream().map(this::dto).toList();
