@@ -158,7 +158,7 @@ export class AssetFixedPage {
   }
   private loadAssets(selectId?: number): void {
     this.http.get<Asset[]>(`${this.api}/activos-fijos`).subscribe({
-      next: (list) => { this.assets.set([...list].sort((a, b) => (a.id ?? 0) - (b.id ?? 0))); const item = list.find((a) => a.id === selectId) ?? list[0] ?? null; this.currentId.set(item?.id ?? null); if (item?.id) this.loadForm(item.id); else this.form = this.emptyAsset(); },
+      next: (list) => { this.assets.set([...list].sort((a, b) => (a.id ?? 0) - (b.id ?? 0))); const item = list.find((a) => a.id === selectId) ?? list[0] ?? null; this.currentId.set(item?.id ?? null); if (this.mode() !== 'view') return; if (item?.id) this.loadForm(item.id); else this.form = this.emptyAsset(); },
       error: (failure) => this.showError(failure),
     });
   }
