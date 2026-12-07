@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
@@ -110,6 +110,7 @@ type FormMode = 'view' | 'new' | 'edit';
   `],
 })
 export class AssetFixedPage {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly http = inject(HttpClient);
   private readonly api = inject(API_BASE_URL);
   private readonly router = inject(Router);
@@ -162,9 +163,9 @@ export class AssetFixedPage {
       error: (failure) => this.showError(failure),
     });
   }
-  private loadForm(id: number): void { this.http.get<Asset>(`${this.api}/activos-fijos/${id}/formulario`).subscribe({ next: (a) => this.form = this.copy(a), error: (e) => this.showError(e) }); }
+  private loadForm(id: number): void { this.http.get<Asset>(`${this.api}/activos-fijos/${id}/formulario`).subscribe({ next: (a) => { this.form = this.copy(a); this.cdr.markForCheck(); }, error: (e) => { this.showError(e); this.cdr.markForCheck(); } }); }
   private copy(value: Asset): Asset { return { ...this.emptyAsset(), ...value }; }
-  newAsset(): void { this.clearMessages(); this.form = this.emptyAsset(); this.form.codigo = ''; this.form.fechaIncorporacion = this.today(); this.mode.set('new'); this.setToday(); window.setTimeout(() => { if (this.mode() === 'new') { this.updateCalcDate(); this.updateIncorporationDate(); } }, 300); }
+  newAsset(): void { this.clearMessages(); this.form = this.emptyAsset(); this.form.codigo = ''; this.form.fechaIncorporacion = this.today(); this.mode.set('new'); this.setToday(); }
   editAsset(): void { const current = this.current(); if (!current) return; this.clearMessages(); this.loadForm(current.id!); this.mode.set('edit'); }
   duplicateAsset(): void { const current = this.current(); if (!current) return; this.clearMessages(); this.loadForm(current.id!); this.form = { ...this.copy(current), id: null, codigo: this.nextCode(), codigoAdicional: '', estado: 'ELABORADO', fechaIncorporacion: this.today() }; this.mode.set('new'); }
   changeGroup(id: number | null): void { const group = this.groups().find((g) => g.id === id); this.form.auxiliarId = null; this.form.grupoNombre = group?.nombre ?? null; this.form.vidaUtilAnios = group?.vidaUtilAnios ?? null; this.form.depreciar = group?.depreciar ?? false; this.form.actualizar = group?.actualizar ?? false; if (group?.vidaUtilAnios) { this.form.vidaUtilDias = group.vidaUtilAnios * 365; this.form.porcentajeDepreciacion = +(100 / group.vidaUtilAnios).toFixed(2); } else { this.form.vidaUtilDias = null; this.form.porcentajeDepreciacion = null; } }
@@ -174,10 +175,10 @@ export class AssetFixedPage {
   recalculate(recomputeValue = true): void { if (recomputeValue) this.form.valorActual = this.form.costoInicial == null ? null : +((this.form.costoInicial * (this.form.factorActual || 1))).toFixed(2); this.form.valorNeto = this.form.valorActual == null ? null : +Math.max(0, this.form.valorActual - (this.form.depreciacionAcumulada ?? 0)).toFixed(2); }
   formatUfv(value: number | null): string { return value == null ? '0,00000' : value.toFixed(5).replace('.', ','); }
   private dateForCalc(): string { const day = String(this.calcDay).padStart(2, '0'); const month = String(this.calcMonth).padStart(2, '0'); return `${this.calcYear}-${month}-${day}`; }
-  updateCalcDate(): void { const iso = this.dateForCalc(); this.form.fechaCalculo = iso; this.http.get<{ fecha: string; valor: number }>(`${this.api}/indices-ufv`, { params: { fecha: iso, _t: Date.now() } }).subscribe({ next: (result) => { this.form.ufvCalculado = result.valor; this.updateFactor(); }, error: () => { this.form.ufvCalculado = null; this.error.set('El BCB no entregó UFV para la fecha seleccionada. Verifica la fecha o inténtalo más tarde.'); } }); }
+  updateCalcDate(): void { const iso = this.dateForCalc(); this.form.fechaCalculo = iso; this.http.get<{ fecha: string; valor: number }>(`${this.api}/indices-ufv`, { params: { fecha: iso, _t: Date.now() } }).subscribe({ next: (result) => { this.form.ufvCalculado = result.valor; this.updateFactor(); this.cdr.markForCheck(); }, error: () => { this.form.ufvCalculado = null; this.error.set('El BCB no entregó UFV para la fecha seleccionada. Verifica la fecha o inténtalo más tarde.'); this.cdr.markForCheck(); } }); }
   private updateFactor(): void { if (this.form.indiceUfv && this.form.ufvCalculado) { this.form.factorActual = +(this.form.ufvCalculado / this.form.indiceUfv).toFixed(6); this.recalculate(); } }
-  updateIncorporationDate(): void { const iso = `${this.incYear}-${String(this.incMonth).padStart(2, '0')}-${String(this.incDay).padStart(2, '0')}`; this.form.fechaIncorporacion = iso; this.http.get<{ fecha: string; valor: number }>(`${this.api}/indices-ufv`, { params: { fecha: iso, _t: Date.now() } }).subscribe({ next: (result) => { this.form.indiceUfv = result.valor; this.updateFactor(); }, error: () => { this.form.indiceUfv = null; this.error.set('El BCB no entregó UFV para la fecha de incorporación seleccionada.'); } }); }
-  setToday(): void { const d = new Date(); this.calcDay = d.getDate(); this.calcMonth = d.getMonth() + 1; this.calcYear = d.getFullYear(); this.incDay = d.getDate(); this.incMonth = d.getMonth() + 1; this.incYear = d.getFullYear(); this.form.fechaIncorporacion = this.today(); this.updateCalcDate(); this.updateIncorporationDate(); window.setTimeout(() => { if (!this.form.ufvCalculado) this.updateCalcDate(); if (!this.form.indiceUfv) this.updateIncorporationDate(); }, 800); }
+  updateIncorporationDate(): void { const iso = `${this.incYear}-${String(this.incMonth).padStart(2, '0')}-${String(this.incDay).padStart(2, '0')}`; this.form.fechaIncorporacion = iso; this.http.get<{ fecha: string; valor: number }>(`${this.api}/indices-ufv`, { params: { fecha: iso, _t: Date.now() } }).subscribe({ next: (result) => { this.form.indiceUfv = result.valor; this.updateFactor(); this.cdr.markForCheck(); }, error: () => { this.form.indiceUfv = null; this.error.set('El BCB no entregó UFV para la fecha de incorporación seleccionada.'); this.cdr.markForCheck(); } }); }
+  setToday(): void { const d = new Date(); this.calcDay = d.getDate(); this.calcMonth = d.getMonth() + 1; this.calcYear = d.getFullYear(); this.incDay = d.getDate(); this.incMonth = d.getMonth() + 1; this.incYear = d.getFullYear(); this.form.fechaIncorporacion = this.today(); this.updateCalcDate(); this.updateIncorporationDate(); }
   save(): void {
     this.clearMessages();
     if (!this.form.descripcion.trim() || !this.form.fechaIncorporacion || !this.form.auxiliarId || !this.form.oficinaId || !this.form.responsableId || !this.form.organismoFinanciadorId || this.form.costoInicial == null) { this.error.set('Completa incorporación, descripción, grupo, auxiliar, oficina, responsable, organismo financiador y costo inicial.'); return; }
